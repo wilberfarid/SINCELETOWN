@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SINCELETOWN - GTA COSTA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
+#hud{position:fixed;top:10px;left:10px;color:#fff;text-shadow:2px 2px #000;z-index:9}
+#hud b{font-size:26px;color:#ffd700}#btns{position:fixed;bottom:15px;right:15px;z-index:9}
+button{font-size:22px;padding:14px;border-radius:50%;border:0;background:#0008;color:#fff}
+#joy{position:fixed;bottom:25px;left:25px;width:110px;height:110px;border-radius:50%;background:#fff3;z-index:9}
+#stick{width:50px;height:50px;border-radius:50%;background:#fff;position:absolute;left:30px;top:30px}</style></head>
+<body><div id="hud"><b>SINCELETOWN</b><br>GTA COSTA<br>Creado por Wilber Padilla Castillo<br><span id="place">Plaza Majagual</span><br>WASD / joystick: moverte · E: moto</div>
+<div id="joy"><div id="stick"></div></div>
+<div id="btns"><button id="moto">🏍️</button></div>
+<script>
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,80,260);
+const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);
+document.body.appendChild(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x557755,1));
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(50,80,30);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0x77aa55}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);scene.add(m);return m}
+for(let i=-5;i<=5;i++){box(i*36,.05,0,10,.1,400,0x333333);box(0,.06,i*36,400,.1,10,0x333333)}
+const cols=[0xf2d492,0xe8a87c,0xc38d9e,0x85cdca,0xf7f7f7,0xe27d60];
+for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++){if(Math.abs(x)<1&&Math.abs(z)<1)continue;
+for(let k=0;k<3;k++){const h=6+Math.random()*22;box(x*36+12+(k%2)*10,h/2,z*36+12+Math.floor(k/2)*10,9,h,9,cols[(Math.random()*cols.length)|0])}}
+for(let i=0;i<160;i++){const x=(Math.random()-.5)*380,z=(Math.random()-.5)*380;
+box(x,2,z,.6,4,.6,0x6b4423);const s=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,8),new THREE.MeshLambertMaterial({color:0x2e7d32}));s.position.set(x,6,z);scene.add(s)}
+function sign(txt,x,z){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+g.fillStyle='#000a';g.fillRect(0,0,512,96);g.fillStyle='#ffd700';g.font='bold 42px Arial';g.textAlign='center';g.fillText(txt,256,62);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.scale.set(26,5,1);sp.position.set(x,14,z);scene.add(sp)}
+sign('PLAZA MAJAGUAL',0,0);sign('CATEDRAL SAN FRANCISCO',36,-36);sign('PARQUE SANTANDER',-36,36);
+sign('MERCADO PÚBLICO',72,36);sign('ESTADIO 20 DE ENERO',-72,-72);sign('TERMINAL',108,72);
+box(36,9,-48,16,18,10,0xffffff);box(30,16,-48,5,32,5,0xf5f5f5);
