@@ -3,85 +3,62 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SINCELETOWN GTA COSTA</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial}
-#hud{position:fixed;top:10px;left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px #000;z-index:5;pointer-events:none}
-#hud b{font-size:26px}#hud span{display:block;font-size:13px}
-#joy{position:fixed;left:25px;bottom:35px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid #fff;z-index:5;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#58a447;font-family:Arial;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;top:8px;left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px #000;pointer-events:none}
+#hud b{font-size:25px}#hud span{display:block;font-size:13px}
+#joy{position:fixed;left:25px;bottom:35px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid #fff}
 #stick{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff}
-#moto{position:fixed;right:20px;bottom:45px;z-index:5;font-size:18px;padding:14px;border-radius:14px;border:0;background:#ffcc00;font-weight:bold}
+#moto{position:fixed;right:20px;bottom:45px;font-size:18px;padding:14px;border-radius:14px;border:0;background:#ffcc00;font-weight:bold}
 </style></head><body>
+<canvas id="c"></canvas>
 <div id="hud"><b>🌴 SINCELETOWN GTA COSTA</b><span>Plaza Majagual, Sincelejo, Sucre<br>Creado por Wilber Padilla Castillo</span></div>
 <div id="joy"><div id="stick"></div></div>
 <button id="moto">🏍️ MOTO</button>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,60,180);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x3a7d2c,1));
-const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(30,50,20);scene.add(sun);
-function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);scene.add(m);return m;}
-box(220,.2,220,0x4caf50,0,-.1,0);
-box(220,.25,14,0x333333,0,0,0);box(14,.25,220,0x333333,0,0,0);
-box(46,.3,46,0xd9c9a3,0,.05,0);
-for(let i=-100;i<=100;i+=10){box(4,.32,.5,0xffffff,i,.1,0);box(.5,.32,4,0xffffff,0,.1,i);}
-const colors=[0xf4a261,0xe76f51,0x2a9d8f,0xe9c46a,0xf1fa8c,0xff8fab,0x90e0ef,0xffffff];
-for(let i=0;i<70;i++){
- let x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;
- if(Math.abs(x)<32&&Math.abs(z)<32)continue;
- if(Math.abs(x)<10||Math.abs(z)<10)continue;
- let h=6+Math.random()*22;
- box(8+Math.random()*8,h,8+Math.random()*8,colors[i%colors.length],x,h/2,z);
-}
-for(let i=0;i<50;i++){
- let x=(Math.random()-.5)*200,z=(Math.random()-.5)*200;
- if(Math.abs(x)<12||Math.abs(z)<12)continue;
- box(.5,4,.5,0x8b5a2b,x,2,z);
- const copa=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,8),new THREE.MeshLambertMaterial({color:0x1b7a2e}));
- copa.position.set(x,5.5,z);scene.add(copa);
-}
-box(3,10,3,0xffffff,18,5,-18);box(5,1,5,0xc1121f,18,10.5,-18);
-const player=new THREE.Group();
-const cuerpo=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,1.2,12),new THREE.MeshLambertMaterial({color:0x1565c0}));
-cuerpo.position.y=1.1;player.add(cuerpo);
-const cabeza=new THREE.Mesh(new THREE.SphereGeometry(.38,14,12),new THREE.MeshLambertMaterial({color:0xc68642}));
-cabeza.position.y=2.05;player.add(cabeza);
-const gorra=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.18,14),new THREE.MeshLambertMaterial({color:0xffcc00}));
-gorra.position.y=2.35;player.add(gorra);
-scene.add(player);
-let yaw=0,velocidad=9,enMoto=false;
-document.getElementById('moto').onclick=e=>{enMoto=!enMoto;velocidad=enMoto?24:9;e.target.textContent=enMoto?'🚶 A PIE':'🏍️ MOTO';};
-let mx=0,mz=0;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let W,H;function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}size();addEventListener('resize',size);
+let px=0,py=0,mx=0,my=0,vel=4,enMoto=false,ang=0;
+const casas=[],arboles=[];
+const colores=['#f4a261','#e76f51','#2a9d8f','#e9c46a','#ff8fab','#90e0ef','#ffffff','#ffb703'];
+for(let i=0;i<90;i++){let a=(Math.random()-.5)*1800,b=(Math.random()-.5)*1800;
+ if(Math.abs(a)<260&&Math.abs(b)<260)continue;if(Math.abs(a)<90||Math.abs(b)<90)continue;
+ casas.push({x:a,y:b,w:90+Math.random()*90,h:80+Math.random()*80,c:colores[i%8]});}
+for(let i=0;i<120;i++){let a=(Math.random()-.5)*1900,b=(Math.random()-.5)*1900;
+ if(Math.abs(a)<80||Math.abs(b)<80)continue;arboles.push({x:a,y:b});}
+document.getElementById('moto').onclick=e=>{enMoto=!enMoto;vel=enMoto?11:4;e.target.textContent=enMoto?'🚶 A PIE':'🏍️ MOTO';};
 const joy=document.getElementById('joy'),stick=document.getElementById('stick');
-function moverJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);
+function mover(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);
  const d=Math.hypot(dx,dy);if(d>42){dx*=42/d;dy*=42/d;}
- stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px';mx=dx/42;mz=dy/42;}
-joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);moverJoy(e);});
-joy.addEventListener('pointermove',e=>{if(e.buttons)moverJoy(e);});
-function soltar(){mx=mz=0;stick.style.left='35px';stick.style.top='35px';}
+ stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px';mx=dx/42;my=dy/42;}
+joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);mover(e);});
+joy.addEventListener('pointermove',e=>{if(e.buttons)mover(e);});
+function soltar(){mx=my=0;stick.style.left='35px';stick.style.top='35px';}
 joy.addEventListener('pointerup',soltar);joy.addEventListener('pointercancel',soltar);
-let ultimoX=null;
-addEventListener('pointerdown',e=>{if(e.clientX>innerWidth/2)ultimoX=e.clientX;});
-addEventListener('pointermove',e=>{if(ultimoX!==null&&e.clientX>innerWidth/2){yaw-=(e.clientX-ultimoX)*.008;ultimoX=e.clientX;}});
-addEventListener('pointerup',()=>ultimoX=null);
-const teclas={};addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
-addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
-const reloj=new THREE.Clock();
-function animar(){requestAnimationFrame(animar);const dt=Math.min(reloj.getDelta(),.05);
- let ix=mx,iz=mz;
- if(teclas.w||teclas.arrowup)iz=-1;if(teclas.s||teclas.arrowdown)iz=1;
- if(teclas.a||teclas.arrowleft)ix=-1;if(teclas.d||teclas.arrowright)ix=1;
- const sin=Math.sin(yaw),cos=Math.cos(yaw);
- player.position.x+=(ix*cos-iz*sin)*velocidad*dt;
- player.position.z+=(-ix*sin-iz*cos)*velocidad*dt;
- player.position.x=Math.max(-105,Math.min(105,player.position.x));
- player.position.z=Math.max(-105,Math.min(105,player.position.z));
- if(ix||iz)player.rotation.y=Math.atan2(ix*cos-iz*sin,-ix*sin-iz*cos);
- camera.position.set(player.position.x-Math.sin(yaw)*13,8,player.position.z-Math.cos(yaw)*13);
- camera.lookAt(player.position.x,2,player.position.z);
- renderer.render(scene,camera);}
-animar();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+const t={};addEventListener('keydown',e=>t[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>t[e.key.toLowerCase()]=false);
+function rect(a,b,w,h,c){x.fillStyle=c;x.fillRect(a-px+W/2,b-py+H/2,w,h);}
+function circulo(a,b,r,c){x.fillStyle=c;x.beginPath();x.arc(a-px+W/2,b-py+H/2,r,0,7);x.fill();}
+function dibujar(){
+ let ix=mx,iy=my;
+ if(t.w||t.arrowup)iy=-1;if(t.s||t.arrowdown)iy=1;
+ if(t.a||t.arrowleft)ix=-1;if(t.d||t.arrowright)ix=1;
+ px=Math.max(-950,Math.min(950,px+ix*vel));py=Math.max(-950,Math.min(950,py+iy*vel));
+ if(ix||iy)ang=Math.atan2(iy,ix);
+ x.fillStyle='#58a447';x.fillRect(0,0,W,H);
+ rect(-1000,-70,2000,140,'#333');rect(-70,-1000,140,2000,'#333');
+ for(let i=-1000;i<1000;i+=90){rect(i,-4,45,8,'#fff');rect(-4,i,8,45,'#fff');}
+ rect(-230,-230,460,460,'#d9c9a3');rect(-190,-190,380,380,'#cbb98d');
+ circulo(0,0,55,'#2a9d8f');circulo(0,0,38,'#48cae4');
+ x.fillStyle='#fff';x.font='bold 24px Arial';x.textAlign='center';
+ x.fillText('PLAZA MAJAGUAL',-px+W/2,-py+H/2-250);
+ casas.forEach(c=>{rect(c.x,c.y,c.w,c.h,'rgba(0,0,0,.25)');rect(c.x-6,c.y-10,c.w,c.h,c.c);rect(c.x+8,c.y+4,c.w-28,c.h-28,'rgba(0,0,0,.18)');});
+ arboles.forEach(a=>{circulo(a.x,a.y,24,'#1b7a2e');circulo(a.x-7,a.y-7,15,'#2eaa44');});
+ if(enMoto){x.save();x.translate(W/2,H/2);x.rotate(ang);
+  x.fillStyle='#111';x.fillRect(-28,-5,56,10);x.fillStyle='#d00000';x.fillRect(-12,-9,28,18);x.restore();}
+ circulo(px,py,20,'#1565c0');circulo(px,py-4,13,'#c68642');
+ x.fillStyle='#ffcc00';x.beginPath();x.arc(W/2,H/2-8,14,Math.PI,0);x.fill();
+ requestAnimationFrame(dibujar);
+}
+dibujar();
 </script></body></html>
